@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌱 식물의 구조 퀴즈 - 6학년 과학</title>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Malgun Gothic',-apple-system,sans-serif;background:linear-gradient(135deg,#e8f5e9,#c8e6c9,#a5d6a7);min-height:100vh;padding:20px;display:flex;justify-content:center;align-items:flex-start}
+.container{background:#fff;border-radius:24px;padding:32px;max-width:720px;width:100%;box-shadow:0 8px 32px rgba(76,175,80,.15);margin:20px auto}
+.screen{display:none}.screen.active{display:block}
+.start-screen{text-align:center;padding:40px 20px}
+.start-screen h1{font-size:2.2rem;color:#2e7d32;margin-bottom:16px}
+.start-screen p{font-size:1.1rem;color:#555;margin-bottom:8px;line-height:1.6}
+.start-icon{font-size:4rem;margin-bottom:20px}
+.btn{background:linear-gradient(135deg,#43a047,#66bb6a);color:#fff;border:none;padding:16px 40px;font-size:1.2rem;border-radius:50px;cursor:pointer;transition:all .3s;font-weight:700;margin-top:24px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(67,160,71,.4)}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.progress-info{font-size:1rem;color:#2e7d32;font-weight:700}
+.score-info{font-size:.95rem;color:#555;font-weight:600}
+.progress-bar-bg{width:100%;height:12px;background:#e8f5e9;border-radius:6px;margin-bottom:24px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,#43a047,#66bb6a);border-radius:6px;transition:width .4s}
+.timer-box{text-align:center;margin-bottom:16px}
+.timer{font-size:1.3rem;font-weight:700;color:#f57c00;background:#fff3e0;padding:8px 20px;border-radius:20px;display:inline-block}
+.timer.warn{color:#d32f2f;background:#ffebee;animation:pulse .5s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+.q-img{width:100%;max-height:250px;object-fit:cover;border-radius:16px;margin-bottom:20px;border:3px solid #e8f5e9}
+.q-text{font-size:1.2rem;color:#333;font-weight:700;margin-bottom:20px;line-height:1.6;padding:16px;background:#f1f8e9;border-radius:12px;border-left:4px solid #43a047}
+.opts{list-style:none;display:flex;flex-direction:column;gap:12px}
+.opt-btn{width:100%;padding:16px 20px;font-size:1.05rem;text-align:left;background:#fafafa;border:2px solid #e0e0e0;border-radius:12px;cursor:pointer;transition:all .2s;font-weight:500;color:#333}
+.opt-btn:hover:not(.off){background:#e8f5e9;border-color:#66bb6a;transform:translateX(4px)}
+.opt-btn.ok{background:#e8f5e9;border-color:#43a047;color:#2e7d32;font-weight:700}
+.opt-btn.no{background:#ffebee;border-color:#e53935;color:#c62828}
+.opt-btn.off{cursor:not-allowed;opacity:.7}
+.explain{display:none;margin-top:20px;padding:16px;border-radius:12px;font-size:1rem;line-height:1.6}
+.explain.ok{background:#e8f5e9;border:2px solid #43a047;color:#2e7d32}
+.explain.no{background:#ffebee;border:2px solid #e53935;color:#c62828}
+.next-btn{display:none;margin-top:20px;background:linear-gradient(135deg,#1565c0,#42a5f5);color:#fff;border:none;padding:14px 32px;font-size:1.1rem;border-radius:50px;cursor:pointer;font-weight:700;transition:all .3s}
+.next-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(21,101,192,.3)}
+.result-screen{text-align:center;padding:40px 20px}
+.result-screen h2{font-size:2rem;color:#2e7d32;margin-bottom:16px}
+.result-score{font-size:3.5rem;font-weight:900;color:#43a047;margin:20px 0}
+.result-details{font-size:1.1rem;color:#555;margin-bottom:24px;line-height:1.8}
+.badge{display:inline-block;background:linear-gradient(135deg,#ffd54f,#ffb300);color:#5d4037;padding:12px 28px;border-radius:50px;font-size:1.3rem;font-weight:700;margin-bottom:24px}
+.wrong-list{text-align:left;margin:24px 0;padding:20px;background:#fff3e0;border-radius:16px}
+.wrong-list h3{color:#e65100;margin-bottom:12px}
+.wrong-item{padding:12px 0;border-bottom:1px solid #ffe0b2;font-size:.95rem;line-height:1.5}
+.wrong-item:last-child{border-bottom:none}
+.wrong-item .ca{color:#2e7d32;font-weight:700}
+@media(max-width:600px){.container{padding:20px}.start-screen h1{font-size:1.6rem}.q-text{font-size:1.05rem}.opt-btn{font-size:.95rem;padding:14px 16px}.result-score{font-size:2.5rem}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="screen active" id="startScreen"><div class="start-screen">
+<div class="start-icon">🌿🌸🌻</div>
+<h1>식물의 구조 퀴즈</h1>
+<p>6학년 과학 - 식물의 구조와 기능</p>
+<p>뿌리, 줄기, 잎, 꽃의 역할을 알아볼까요?</p>
+<p style="margin-top:12px;font-size:.95rem;color:#777">총 20문제 · 오지선다형 · 제한시간 30초</p>
+<button class="btn" id="startBtn">퀴즈 시작하기! 🚀</button>
+</div></div>
+<div class="screen" id="quizScreen">
+<div class="quiz-header"><span class="progress-info" id="prog">1/20</span><span class="score-info" id="scInfo">점수:0점</span></div>
+<div class="progress-bar-bg"><div class="progress-bar" id="pBar"></div></div>
+<div class="timer-box"><span class="timer" id="tmr">⏱️ 30초</span></div>
+<img class="q-img" id="qImg" src="" alt="문제 이미지">
+<div class="q-text" id="qTxt"></div>
+<ul class="opts" id="opts"></ul>
+<div class="explain" id="expl"></div>
+<button class="next-btn" id="nxtBtn">다음 문제 ➡️</button>
+</div>
+<div class="screen" id="resultScreen"><div class="result-screen">
+<h2>🎉 퀴즈 완료!</h2>
+<div class="badge" id="badge"></div>
+<div class="result-score" id="rScore"></div>
+<div class="result-details" id="rDetail"></div>
+<div class="wrong-list" id="wList"></div>
+<button class="btn" id="retryBtn">다시 풀기 🔄</button>
+</div></div>
+</div>
+<script>
+var allQuestions=[
+// === 뿌리 ===
+{question:"뿌리의 역할로 알맞은 것은?",image:"https://cdn.pixabay.com/photo/2020/04/19/12/26/seedling-5063212_640.jpg",options:["광합성을 한다","꽃가루를 만든다","땅속의 물을 흡수한다","씨를 만든다","산소를 내보낸다"],answer:2,explanation:"뿌리는 땅속에서 물을 흡수하는 역할을 해요. 흡수한 물은 줄기를 통해 잎까지 올라가요."},
+{question:"뿌리가 식물을 땅에 단단히 고정시키는 것을 무엇이라 할까요?",image:"https://cdn.pixabay.com/photo/2022/06/22/11/25/root-7278312_640.jpg",options:["광합성","증산 작용","꽃가루받이","지지 작용","호흡"],answer:3,explanation:"뿌리는 식물을 땅에 단단히 고정(지지)해서 바람이 불어도 쓰러지지 않게 해줘요."},
+{question:"당근이나 고구마의 뿌리가 굵은 이유는?",image:"https://cdn.pixabay.com/photo/2016/09/10/17/47/carrots-1659784_640.jpg",options:["꽃을 피우려고","물을 내보내려고","양분을 저장하고 있어서","광합성을 하려고","줄기를 보호하려고"],answer:2,explanation:"당근, 고구마 같은 식물은 뿌리에 양분을 저장해요. 그래서 뿌리가 굵고 우리가 먹을 수 있어요!"},
+{question:"다음 중 뿌리의 역할이 아닌 것은?",image:"https://cdn.pixabay.com/photo/2020/04/19/12/26/seedling-5063212_640.jpg",options:["물을 흡수한다","식물을 지지한다","양분을 저장한다","광합성을 한다","땅에 고정한다"],answer:3,explanation:"광합성은 잎이 하는 일이에요. 뿌리는 물 흡수, 지지, 양분 저장을 담당해요."},
+{question:"무, 당근을 먹을 때 우리가 먹는 부분은 식물의 어디일까요?",image:"https://cdn.pixabay.com/photo/2016/09/10/17/47/carrots-1659784_640.jpg",options:["잎","줄기","꽃","열매","뿌리"],answer:4,explanation:"무와 당근은 뿌리에 양분을 저장한 식물이에요. 우리가 먹는 부분이 바로 뿌리예요!"},
+// === 줄기 ===
+{question:"줄기의 중요한 역할은 무엇일까요?",image:"https://cdn.pixabay.com/photo/2018/05/30/09/22/tree-3441691_640.jpg",options:["꽃가루를 만든다","씨를 만든다","뿌리에서 흡수한 물을 잎까지 이동시킨다","햇빛을 흡수한다","이산화탄소를 내보낸다"],answer:2,explanation:"줄기는 뿌리에서 흡수한 물을 잎까지 이동시켜주는 통로 역할을 해요."},
+{question:"감자는 식물의 어떤 부분일까요?",image:"https://cdn.pixabay.com/photo/2016/08/11/08/43/potatoes-1585060_640.jpg",options:["뿌리","잎","꽃","줄기","열매"],answer:3,explanation:"감자는 땅속에 있는 줄기가 부풀어서 양분을 저장한 거예요. 뿌리가 아니라 줄기랍니다!"},
+{question:"다음 중 줄기의 역할이 아닌 것은?",image:"https://cdn.pixabay.com/photo/2015/07/09/22/45/tree-838667_640.jpg",options:["물을 이동시킨다","식물을 지지한다","양분을 저장한다","꽃가루를 만든다","잎과 뿌리를 연결한다"],answer:3,explanation:"꽃가루를 만드는 것은 꽃의 역할이에요. 줄기는 물 이동, 지지, 양분 저장을 해요."},
+{question:"선인장의 잎이 가시로 변한 이유는?",image:"https://cdn.pixabay.com/photo/2016/11/21/15/14/cactus-1845059_640.jpg",options:["곤충을 유인하려고","광합성을 더 잘하려고","물이 빠져나가는 것을 막기 위해서","씨를 만들려고","뿌리를 보호하려고"],answer:2,explanation:"선인장은 사막에 살아서 물을 아껴야 해요. 잎이 가시로 변하면 증산 작용으로 물이 빠져나가는 것을 막을 수 있어요."},
+{question:"줄기가 없다면 식물에게 어떤 문제가 생길까요?",image:"https://cdn.pixabay.com/photo/2018/05/30/09/22/tree-3441691_640.jpg",options:["꽃가루받이를 못 한다","씨를 못 만든다","뿌리의 물이 잎까지 갈 수 없다","광합성을 못 한다","뿌리가 자라지 않는다"],answer:2,explanation:"줄기는 뿌리에서 흡수한 물을 잎으로 보내는 통로예요. 줄기가 없으면 물이 잎까지 갈 수 없어요."},
+// === 잎 ===
+{question:"잎이 하는 가장 중요한 일은?",image:"https://cdn.pixabay.com/photo/2016/09/04/13/08/green-1643916_640.jpg",options:["물을 흡수한다","씨를 만든다","식물을 지지한다","광합성으로 양분을 만든다","꽃가루를 날린다"],answer:3,explanation:"잎은 광합성을 해서 식물이 살아가는 데 필요한 양분(녹말)을 만들어요."},
+{question:"광합성에 필요하지 않은 것은?",image:"https://cdn.pixabay.com/photo/2016/10/10/19/52/leaf-1728291_640.jpg",options:["물","이산화탄소","햇빛","산소","(물+이산화탄소+햇빛 모두 필요)"],answer:3,explanation:"광합성에는 물, 이산화탄소, 햇빛이 필요해요. 산소는 광합성의 결과물이지 재료가 아니에요."},
+{question:"광합성의 결과로 만들어지는 것은?",image:"https://cdn.pixabay.com/photo/2017/09/23/14/04/leaf-2779063_640.jpg",options:["물과 이산화탄소","물과 산소","햇빛과 물","이산화탄소와 녹말","양분(녹말)과 산소"],answer:4,explanation:"광합성을 하면 양분(녹말)과 산소가 만들어져요. 산소는 공기 중으로 나가요."},
+{question:"증산 작용이란 무엇일까요?",image:"https://cdn.pixabay.com/photo/2015/09/17/14/24/leaf-944495_640.jpg",options:["뿌리가 물을 흡수하는 것","줄기가 자라는 것","잎에서 수증기가 빠져나가는 것","꽃이 피는 것","씨가 싹트는 것"],answer:2,explanation:"증산 작용은 잎에서 수증기가 빠져나가는 현상이에요. 덕분에 뿌리에서 물이 계속 올라와요."},
+{question:"다음 중 잎의 역할이 아닌 것은?",image:"https://cdn.pixabay.com/photo/2016/10/10/19/52/leaf-1728291_640.jpg",options:["광합성을 한다","증산 작용을 한다","산소를 내보낸다","물을 흡수한다","양분을 만든다"],answer:3,explanation:"물을 흡수하는 것은 뿌리의 역할이에요. 잎은 광합성과 증산 작용을 해요."},
+// === 꽃 ===
+{question:"꽃의 가장 중요한 역할은?",image:"https://cdn.pixabay.com/photo/2017/02/15/13/40/tulips-2069698_640.jpg",options:["물을 흡수한다","양분을 만든다","물을 이동시킨다","식물을 지지한다","씨를 만든다"],answer:4,explanation:"꽃의 가장 중요한 역할은 씨를 만들어 식물이 번식할 수 있게 하는 거예요."},
+{question:"꽃가루받이란 무엇일까요?",image:"https://cdn.pixabay.com/photo/2017/01/28/02/382/honey-bee-2014771_640.jpg",options:["뿌리가 물을 흡수하는 것","잎이 광합성 하는 것","꽃가루가 암술에 붙는 것","줄기가 자라는 것","열매가 익는 것"],answer:2,explanation:"꽃가루받이는 수술의 꽃가루가 암술에 붙는 것이에요. 꽃가루받이가 되어야 씨를 만들 수 있어요."},
+{question:"꽃에서 꽃가루를 만드는 부분은?",image:"https://cdn.pixabay.com/photo/2019/07/11/04/44/lily-4329526_640.jpg",options:["암술","꽃잎","꽃받침","수술","씨방"],answer:3,explanation:"수술은 꽃가루를 만드는 부분이에요. 수술 끝의 꽃밥에서 꽃가루가 만들어져요."},
+{question:"꽃에서 씨가 만들어지는 부분은?",image:"https://cdn.pixabay.com/photo/2017/03/13/17/22/flower-2140624_640.jpg",options:["꽃잎","꽃받침","수술","꽃대","암술"],answer:4,explanation:"암술 아래쪽에서 씨가 만들어져요. 꽃가루받이가 되면 씨로 자라요."},
+{question:"꽃가루받이를 도와주는 것으로 알맞지 않은 것은?",image:"https://cdn.pixabay.com/photo/2017/01/28/02/382/honey-bee-2014771_640.jpg",options:["벌","바람","나비","뿌리","새"],answer:3,explanation:"꽃가루받이는 벌, 나비, 새, 바람 등이 도와줘요. 뿌리는 땅속에 있어서 관계가 없어요."},
+{question:"꽃잎이 예쁜 색을 띠는 이유는?",image:"https://cdn.pixabay.com/photo/2017/05/08/13/15/spring-2295435_640.jpg",options:["광합성을 하기 위해서","물을 흡수하기 위해서","뿌리를 보호하기 위해서","벌이나 나비를 불러오기 위해서","씨를 만들기 위해서"],answer:3,explanation:"꽃잎은 예쁜 색과 향기로 벌, 나비 같은 곤충을 유인해요. 곤충이 와야 꽃가루받이가 잘 돼요."},
+{question:"꽃받침의 역할은?",image:"https://cdn.pixabay.com/photo/2017/03/15/09/00/crocus-2145975_640.jpg",options:["꽃가루를 만든다","물을 흡수한다","광합성을 한다","양분을 저장한다","꽃봉오리를 보호한다"],answer:4,explanation:"꽃받침은 꽃이 피기 전에 꽃봉오리를 감싸서 보호해주는 역할을 해요."},
+// === 식물 세포 ===
+{question:"식물 세포에서 세포의 모양을 유지하고 보호하는 단단한 벽은?",image:"https://cdn.pixabay.com/photo/2018/07/18/12/21/microscope-3546058_640.jpg",options:["핵","세포막","엽록체","세포벽","꽃잎"],answer:3,explanation:"세포벽은 식물 세포의 가장 바깥쪽에 있는 단단한 벽으로, 세포의 모양을 유지하고 보호해줘요."},
+// === 종합 ===
+{question:"식물에서 물이 이동하는 순서로 올바른 것은?",image:"https://cdn.pixabay.com/photo/2016/07/22/16/29/drop-of-water-1535495_640.jpg",options:["잎→줄기→뿌리","줄기→뿌리→잎","뿌리→줄기→잎","꽃→줄기→뿌리","잎→뿌리→줄기"],answer:2,explanation:"물은 뿌리에서 흡수되어 줄기를 지나 잎까지 올라가요. 뿌리→줄기→잎 순서입니다."},
+{question:"식물의 각 부분과 역할이 올바르게 연결된 것은?",image:"https://cdn.pixabay.com/photo/2016/01/19/17/53/leaf-1149874_640.jpg",options:["뿌리-광합성, 잎-물 흡수","뿌리-씨 만들기, 꽃-물 흡수","잎-지지, 줄기-광합성","뿌리-물 흡수, 잎-광합성, 꽃-씨 만들기","줄기-꽃가루받이, 꽃-물 이동"],answer:3,explanation:"뿌리는 물 흡수, 잎은 광합성, 꽃은 씨 만들기를 해요. 각 기관마다 역할이 달라요!"},
+{question:"벌이 꽃에 찾아오면 어떤 일이 일어날까요?",image:"https://cdn.pixabay.com/photo/2017/01/28/02/382/honey-bee-2014771_640.jpg",options:["광합성이 일어난다","증산 작용이 일어난다","줄기가 자란다","물 흡수가 잘 된다","꽃가루받이가 일어난다"],answer:4,explanation:"벌이 꽃에 앉으면 몸에 꽃가루가 묻고, 다른 꽃으로 옮기면서 꽃가루받이가 일어나요."}
+];
+
+var questions=[],cur=0,score=0,wrongs=[],timerID=null,timeLeft=30;
+var actx;
+function initA(){if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)()}
+function sndOk(){initA();var o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.type='sine';o.frequency.setValueAtTime(523,actx.currentTime);o.frequency.setValueAtTime(659,actx.currentTime+.1);o.frequency.setValueAtTime(784,actx.currentTime+.2);g.gain.setValueAtTime(.3,actx.currentTime);g.gain.exponentialRampToValueAtTime(.01,actx.currentTime+.4);o.start();o.stop(actx.currentTime+.4)}
+function sndNo(){initA();var o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.type='sawtooth';o.frequency.setValueAtTime(200,actx.currentTime);o.frequency.setValueAtTime(150,actx.currentTime+.2);g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.01,actx.currentTime+.3);o.start();o.stop(actx.currentTime+.3)}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});document.getElementById(id).classList.add('active')}
+function startQuiz(){questions=shuffle(allQuestions.slice()).slice(0,20);cur=0;score=0;wrongs=[];show('quizScreen');showQ()}
+function showQ(){
+    var q=questions[cur];
+    document.getElementById('prog').textContent=(cur+1)+' / 20';
+    var pct=cur===0?0:Math.round(score/cur*100);
+    document.getElementById('scInfo').textContent='점수: '+(score*5)+'점 | 정답률: '+pct+'%';
+    document.getElementById('pBar').style.width=(cur/20*100)+'%';
+    var img=document.getElementById('qImg');img.src=q.image;img.onerror=function(){this.src='https://cdn.pixabay.com/photo/2016/09/04/13/08/green-1643916_640.jpg'};
+    document.getElementById('qTxt').textContent='Q'+(cur+1)+'. '+q.question;
+    var ul=document.getElementById('opts');ul.innerHTML='';
+    var labels=['①','②','③','④','⑤'];
+    for(var i=0;i<q.options.length;i++){var li=document.createElement('li');var btn=document.createElement('button');btn.className='opt-btn';btn.textContent=labels[i]+' '+q.options[i];btn.setAttribute('data-idx',i);btn.onclick=function(){pick(parseInt(this.getAttribute('data-idx')))};li.appendChild(btn);ul.appendChild(li)}
+    document.getElementById('expl').style.display='none';document.getElementById('nxtBtn').style.display='none';startTimer();
+}
+function startTimer(){clearInterval(timerID);timeLeft=30;updTimer();timerID=setInterval(function(){timeLeft--;updTimer();if(timeLeft<=0){clearInterval(timerID);timeUp()}},1000)}
+function updTimer(){var el=document.getElementById('tmr');el.textContent='⏱️ '+timeLeft+'초';el.className=timeLeft<=10?'timer warn':'timer'}
+function timeUp(){var q=questions[cur];disOpts();hlOk(q.answer);wrongs.push({idx:cur,q:q.question,ca:q.options[q.answer],ua:'시간 초과'});showExpl(false,'⏰ 시간 초과! '+q.explanation);sndNo();document.getElementById('nxtBtn').style.display='inline-block'}
+function pick(idx){clearInterval(timerID);var q=questions[cur];var btns=document.querySelectorAll('.opt-btn');disOpts();if(idx===q.answer){btns[idx].classList.add('ok');score++;showExpl(true,'🎉 정답! '+q.explanation);sndOk()}else{btns[idx].classList.add('no');hlOk(q.answer);wrongs.push({idx:cur,q:q.question,ca:q.options[q.answer],ua:q.options[idx]});showExpl(false,'❌ 오답! '+q.explanation);sndNo()}var pct=Math.round(score/(cur+1)*100);document.getElementById('scInfo').textContent='점수: '+(score*5)+'점 | 정답률: '+pct+'%';document.getElementById('nxtBtn').style.display='inline-block'}
+function disOpts(){document.querySelectorAll('.opt-btn').forEach(function(b){b.classList.add('off');b.onclick=null})}
+function hlOk(i){document.querySelectorAll('.opt-btn')[i].classList.add('ok')}
+function showExpl(ok,txt){var el=document.getElementById('expl');el.style.display='block';el.className='explain '+(ok?'ok':'no');el.textContent=txt}
+function nextQuestion(){cur++;if(cur>=20)showResult();else showQ()}
+function showResult(){
+    show('resultScreen');var total=score*5;
+    document.getElementById('rScore').textContent=total+'점';
+    document.getElementById('rDetail').innerHTML='맞은 문제: '+score+'개 / 20개<br>정답률: '+Math.round(score/20*100)+'%';
+    var title='';if(total===100)title='🏆 완벽한 식물 박사!';else if(total>=80)title='🌟 훌륭한 식물 연구원!';else if(total>=60)title='🌱 성장하는 식물 탐험가!';else if(total>=40)title='🌿 노력하는 새싹!';else title='💪 다시 도전해 보자!';
+    document.getElementById('badge').textContent=title;
+    var wDiv=document.getElementById('wList');
+    if(wrongs.length===0){wDiv.innerHTML='<h3>🎊 모든 문제를 맞혔어요!</h3>'}
+    else{var h='<h3>📝 틀린 문제 ('+wrongs.length+'개)</h3>';wrongs.forEach(function(w){h+='<div class="wrong-item"><strong>Q'+(w.idx+1)+'.</strong> '+w.q+'<br>내 답: '+w.ua+'<br><span class="ca">정답: '+w.ca+'</span></div>'});wDiv.innerHTML=h}
+    if(total>=60){confetti({particleCount:150,spread:70,origin:{y:.6}});setTimeout(function(){confetti({particleCount:100,spread:100,origin:{y:.5}})},500)}
+}
+function restartQuiz(){startQuiz()}
+document.getElementById('startBtn').onclick=startQuiz;
+document.getElementById('nxtBtn').onclick=nextQuestion;
+document.getElementById('retryBtn').onclick=restartQuiz;
+</script>
+</body>
+</html>
